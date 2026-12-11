@@ -1,0 +1,47 @@
+services:
+  # define the hadoop HDFS service, with datanode and namenode
+  namenode:
+    image: apache/hadoop:3.5.0
+    container_name: namenode
+    hostname: namenode
+    user: root
+    restart: always
+    ports:
+      - "9870:9870" # hdfs web UI
+      - "9000:9000" # hdfs IPC
+    environment:
+      - CLUSTER_NAME=wikipedia_cluster
+      - CORE_CONF_fs_defaultFS=hdfs://namenode:9000
+      - HDFS_CONF_dfs_replication=1
+    volumes:
+      - hadoop_namenode:/hadoop/dfs/name
+      - ./data:/data
+    networks:
+      - bigdata-net
+
+  datanode:
+    image: apache/hadoop:3.5.0
+    container_name: datanode
+    hostname: datanode
+    user: root
+    restart: always
+    depends_on:
+      - namenode
+    environment:
+      - SERVICE_PRECONDITION=namenode:9870
+      - CORE_CONF_fs_defaultFS=hdfs://namenode:9000
+      - HDFS_CONF_dfs_replication=1
+    volumes:
+      - hadoop_datanode:/hadoop/dfs/data
+    networks:
+      - bigdata-net
+
+#TODO - Apache Spark service definition
+#TODO - Apache Kafka service definition
+
+
+networks:
+  bigdata-net:
+    driver: bridge
+
+
